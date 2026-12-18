@@ -1,0 +1,1341 @@
+/* Robot Interactive Stage & Idle Motion */
+@keyframes robotFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes robotSpawnPop {
+  0% { opacity: 0; transform: scale(0.84) translateY(10px); }
+  70% { opacity: 1; transform: scale(1.04) translateY(-2px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.robot-idle-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  animation: robotFloat 3.4s ease-in-out infinite;
+}
+
+.robot-spawn-anim {
+  animation: robotSpawnPop 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.robot-pedestal {
+  position: relative;
+  border-radius: var(--radius-lg);
+  background: var(--stage-bg);
+  border: 1px solid var(--border);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.robot-pedestal::after {
+  content: "";
+  position: absolute;
+  bottom: 10px;
+  width: 58%;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(34, 211, 238, 0.28), transparent 72%);
+  pointer-events: none;
+}
+
+/* Landing Page */
+.landing-hero {
+  position: relative;
+  min-height: calc(100vh - 68px);
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  border-bottom: 1px solid var(--border);
+}
+
+.landing-hero-bg {
+  position: absolute;
+  inset: 0;
+  background-image: url('/assets/images/hero-universe.jpg');
+  background-size: cover;
+  background-position: center right;
+  opacity: 0.34;
+}
+
+[data-theme="light"] .landing-hero-bg {
+  opacity: 0.16;
+}
+
+.landing-hero-scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--hero-scrim);
+}
+
+#hero-particles {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.landing-hero-inner {
+  position: relative;
+  z-index: 2;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 58px 28px;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 52px;
+  align-items: center;
+}
+
+.hero-title {
+  font-size: clamp(2.85rem, 5.4vw, 4.65rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  margin-bottom: 14px;
+  background: linear-gradient(120deg, var(--text-main) 25%, var(--cyan) 78%, var(--primary) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hero-subtitle {
+  font-size: clamp(1.05rem, 1.8vw, 1.32rem);
+  color: var(--cyan);
+  font-weight: 600;
+  margin-bottom: 18px;
+}
+
+.hero-desc {
+  font-size: 1.03rem;
+  color: var(--text-secondary);
+  max-width: 56ch;
+  margin-bottom: 28px;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 26px;
+}
+
+.hero-robot-showcase {
+  background: var(--panel-glass);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xl);
+  padding: 26px;
+  box-shadow: var(--shadow-elevated);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.hero-bot-switcher {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.hero-code-preview {
+  background: var(--code-bg);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-md);
+  padding: 15px 18px;
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  color: #7DD3FC;
+  line-height: 1.62;
+  overflow-x: auto;
+}
+
+.landing-section {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 76px 28px;
+}
+
+.landing-section-alt {
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.section-header {
+  max-width: 680px;
+  margin-bottom: 42px;
+}
+
+.section-title {
+  font-size: clamp(1.7rem, 2.9vw, 2.35rem);
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+
+.section-sub {
+  color: var(--text-secondary);
+  font-size: 1rem;
+}
+
+.bento-grid-3 {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 1fr;
+  gap: 20px;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.landing-img-frame {
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  box-shadow: var(--shadow-elevated);
+}
+
+.landing-img-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.faq-item {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 18px 22px;
+  transition: border-color var(--transition-fast);
+}
+
+.faq-item[open] {
+  border-color: var(--border-strong);
+}
+
+.faq-item summary {
+  cursor: pointer;
+  font-weight: 600;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.faq-item p {
+  margin-top: 10px;
+  color: var(--text-secondary);
+}
+
+.site-footer {
+  border-top: 1px solid var(--border);
+  background: var(--bg-secondary);
+  padding: 38px 28px;
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+}
+
+.site-footer-inner {
+  max-width: 1320px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+/* Auth Pages */
+.auth-wrap {
+  min-height: calc(100vh - 68px);
+  display: grid;
+  place-items: center;
+  padding: 36px 20px;
+}
+
+.auth-split {
+  width: 100%;
+  max-width: 920px;
+  display: grid;
+  grid-template-columns: 0.92fr 1.08fr;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  box-shadow: var(--shadow-elevated);
+}
+
+.auth-showcase-pane {
+  padding: 36px;
+  background: var(--stage-bg);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 460px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 34px;
+  box-shadow: var(--shadow-elevated);
+}
+
+.auth-split .auth-card {
+  max-width: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* Dashboard Command Deck */
+.dashboard-hero-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 26px;
+  align-items: center;
+  margin-bottom: 24px;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--panel) 0%, var(--panel-elevated) 100%);
+  border-color: var(--border-strong);
+}
+
+.dashboard-hero-cta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-end;
+  text-align: right;
+}
+
+.dashboard-hero-cta-title {
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.kpi-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  transition: transform var(--transition-fast), border-color var(--transition-fast);
+}
+
+.kpi-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
+}
+
+.kpi-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 8px;
+}
+
+.kpi-value {
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  font-weight: 800;
+}
+
+.dashboard-split {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 24px;
+}
+
+/* Worlds Cosmic Sector Map */
+.world-constellation-header {
+  background: linear-gradient(135deg, var(--panel) 0%, var(--bg-secondary) 100%);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xl);
+  padding: 28px;
+  margin-bottom: 26px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.world-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.world-card {
+  position: relative;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow: hidden;
+  transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.world-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--world-color, var(--primary));
+  opacity: 0.88;
+}
+
+.world-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--world-color, var(--border-strong));
+  box-shadow: var(--shadow-elevated);
+}
+
+.world-card.locked {
+  opacity: 0.72;
+}
+
+.world-sector-num {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.05rem;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  color: var(--world-color, var(--cyan));
+  flex-shrink: 0;
+}
+
+/* World Details Banner & Mission Cards */
+.world-detail-hero {
+  position: relative;
+  border-radius: var(--radius-xl);
+  padding: 28px;
+  border: 1px solid var(--border);
+  background: linear-gradient(140deg, var(--panel) 0%, var(--panel-elevated) 100%);
+  margin-bottom: 24px;
+  overflow: hidden;
+}
+
+.world-detail-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 88% 20%, color-mix(in srgb, var(--world-color, #7C5CFF) 18%, transparent), transparent 55%);
+  pointer-events: none;
+}
+
+.level-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
+  gap: 16px;
+}
+
+.level-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: transform var(--transition-fast), border-color var(--transition-fast);
+}
+
+.level-card:hover:not(.locked) {
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
+}
+
+.level-card.boss {
+  border-color: rgba(245, 158, 11, 0.48);
+  background: linear-gradient(160deg, var(--panel) 0%, rgba(245, 158, 11, 0.06) 100%);
+}
+
+.level-card.locked {
+  opacity: 0.6;
+}
+
+/* Shop Showcase Stage & Grid */
+.shop-showcase-banner {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 28px;
+  align-items: center;
+  margin-bottom: 24px;
+  background: linear-gradient(135deg, var(--panel) 0%, var(--panel-elevated) 100%);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xl);
+  padding: 24px;
+  box-shadow: var(--shadow-elevated);
+}
+
+.public-page-container {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 36px 28px;
+}
+
+.public-page-container.public-page-narrow {
+  max-width: 1180px;
+}
+
+.shop-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.shop-filter-controls {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.shop-search-input {
+  width: 210px;
+}
+
+.shop-sort-select {
+  width: 176px;
+}
+
+.skin-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(252px, 1fr));
+  gap: 18px;
+}
+
+.skin-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  cursor: pointer;
+  transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.skin-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-card);
+}
+
+.skin-card.selected {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 1px var(--cyan), var(--shadow-card);
+}
+
+.skin-preview-box {
+  height: 144px;
+  background: var(--stage-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  display: grid;
+  place-items: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.skin-card:hover .robot-idle-wrap {
+  transform: scale(1.06) translateY(-3px);
+  transition: transform var(--transition-fast);
+}
+
+/* Achievements Vault */
+.ach-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.ach-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  transition: transform var(--transition-fast), border-color var(--transition-fast);
+}
+
+.ach-card:hover:not(.locked) {
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
+}
+
+.ach-card.locked {
+  opacity: 0.58;
+}
+
+.ach-icon-box {
+  width: 46px;
+  height: 46px;
+  border-radius: var(--radius-md);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: var(--cyan);
+}
+
+/* Skill Tree */
+.skill-tree-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(156px, 1fr));
+  gap: 12px;
+}
+
+.skill-node {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.skill-node.mastered {
+  border-color: rgba(52, 211, 153, 0.52);
+  background: linear-gradient(160deg, var(--bg-secondary) 0%, rgba(52, 211, 153, 0.08) 100%);
+}
+
+/* Customization Armor Bay */
+.customizer-grid {
+  display: grid;
+  grid-template-columns: 330px 1fr;
+  gap: 26px;
+  align-items: start;
+}
+
+.swatch-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.swatch-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  border: 2px solid transparent;
+  transition: transform var(--transition-fast), border-color var(--transition-fast);
+}
+
+.swatch-btn:hover:not(:disabled) {
+  transform: scale(1.08);
+}
+
+.swatch-btn.active {
+  border-color: var(--text-main);
+  transform: scale(1.1);
+}
+
+/* Leaderboard Podium */
+.podium-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.podium-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+}
+
+.podium-card.rank-1 {
+  border-color: rgba(245, 158, 11, 0.55);
+  background: linear-gradient(165deg, var(--panel) 0%, rgba(245, 158, 11, 0.09) 100%);
+}
+
+.podium-card.rank-2 {
+  border-color: rgba(34, 211, 238, 0.4);
+}
+
+.podium-card.rank-3 {
+  border-color: rgba(192, 132, 252, 0.4);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Non-Linear Galaxy Constellation & Sector Circuit Map                        */
+/* -------------------------------------------------------------------------- */
+.view-toggle-group {
+  display: inline-flex;
+  gap: 6px;
+  padding: 4px;
+  border-radius: var(--radius-md);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+}
+
+.galaxy-workspace,
+.sector-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  gap: 18px;
+  align-items: stretch;
+}
+
+.map-stage-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  min-width: 0;
+}
+
+.map-stage-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.map-legend {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  flex-wrap: wrap;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  border: 1px solid var(--border);
+}
+
+.legend-dot.is-active {
+  background: var(--cyan);
+  box-shadow: 0 0 8px var(--cyan);
+}
+
+.legend-dot.is-done {
+  background: var(--success);
+}
+
+.legend-line {
+  display: inline-block;
+  width: 18px;
+  height: 2.5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--cyan), var(--primary));
+  box-shadow: 0 0 6px color-mix(in srgb, var(--cyan) 65%, transparent);
+}
+
+.map-stage-scroll {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--stage-bg);
+}
+
+.galaxy-stage,
+.sector-map-stage {
+  position: relative;
+  width: 100%;
+  min-width: 760px;
+  height: 530px;
+  background-image:
+    radial-gradient(circle at 12% 48%, color-mix(in srgb, var(--cyan) 14%, transparent), transparent 36%),
+    radial-gradient(circle at 46% 48%, color-mix(in srgb, var(--world-color, var(--primary)) 13%, transparent), transparent 44%),
+    radial-gradient(circle at 90% 50%, color-mix(in srgb, #f59e0b 10%, transparent), transparent 34%),
+    linear-gradient(to right, var(--border-subtle) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--border-subtle) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+  overflow: hidden;
+}
+
+.sector-map-stage.topo-twin-helix {
+  background-image:
+    radial-gradient(circle at 48% 50%, color-mix(in srgb, var(--world-color, #7C5CFF) 15%, transparent), transparent 42%),
+    radial-gradient(circle at 22% 24%, color-mix(in srgb, var(--cyan) 11%, transparent), transparent 34%),
+    radial-gradient(circle at 76% 76%, color-mix(in srgb, #c084fc 10%, transparent), transparent 34%),
+    linear-gradient(to right, var(--border-subtle) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--border-subtle) 1px, transparent 1px);
+}
+
+.sector-map-stage.topo-delta-reactor {
+  background-image:
+    radial-gradient(circle at 46% 50%, color-mix(in srgb, var(--world-color, #22D3EE) 16%, transparent), transparent 40%),
+    radial-gradient(circle at 92% 50%, color-mix(in srgb, #f59e0b 13%, transparent), transparent 30%),
+    linear-gradient(to right, var(--border-subtle) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--border-subtle) 1px, transparent 1px);
+}
+
+.sector-map-stage.topo-orbital-ring {
+  background-image:
+    radial-gradient(circle at 46% 50%, color-mix(in srgb, var(--world-color, #38BDF8) 16%, transparent), transparent 36%),
+    radial-gradient(circle at 46% 50%, color-mix(in srgb, var(--primary) 8%, transparent), transparent 62%),
+    linear-gradient(to right, var(--border-subtle) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--border-subtle) 1px, transparent 1px);
+}
+
+.sector-map-stage.topo-constellation-web {
+  background-image:
+    radial-gradient(circle at 41% 50%, color-mix(in srgb, var(--world-color, #A78BFA) 14%, transparent), transparent 36%),
+    radial-gradient(circle at 60% 55%, color-mix(in srgb, var(--cyan) 13%, transparent), transparent 36%),
+    linear-gradient(to right, var(--border-subtle) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--border-subtle) 1px, transparent 1px);
+}
+
+.map-conduit-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Ambient Blueprint / Star-Chart Layers */
+.map-axis-line {
+  stroke: var(--border);
+  stroke-width: 1;
+  stroke-opacity: 0.4;
+}
+
+.map-axis-line.is-soft {
+  stroke-opacity: 0.24;
+  stroke-dasharray: 4 8;
+}
+
+.map-ambient-ring {
+  fill: none;
+  stroke: var(--ambient-color, var(--cyan));
+  stroke-width: 1.1;
+  stroke-opacity: 0.14;
+}
+
+.map-ambient-ring.is-dashed {
+  stroke-dasharray: 6 10;
+  stroke-opacity: 0.2;
+}
+
+.map-ambient-ring.is-soft {
+  stroke-opacity: 0.1;
+}
+
+.map-ambient-ring.is-accent {
+  stroke: var(--ambient-color, var(--cyan));
+  stroke-width: 1.4;
+  stroke-opacity: 0.26;
+}
+
+.map-ecliptic-arc {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 1.1;
+  stroke-opacity: 0.14;
+  stroke-dasharray: 10 12;
+}
+
+.map-ecliptic-arc.is-alt {
+  stroke: var(--cyan);
+  stroke-opacity: 0.12;
+}
+
+.map-helix-strand {
+  fill: none;
+  stroke-width: 2.2;
+  stroke-opacity: 0.2;
+  stroke-dasharray: 8 10;
+}
+
+.map-helix-strand.is-a {
+  stroke: var(--cyan);
+}
+
+.map-helix-strand.is-b {
+  stroke: var(--ambient-color, var(--primary));
+}
+
+.map-reactor-frame {
+  fill: color-mix(in srgb, var(--ambient-color, var(--cyan)) 3%, transparent);
+  stroke: var(--ambient-color, var(--cyan));
+  stroke-width: 1.2;
+  stroke-opacity: 0.2;
+}
+
+.map-reactor-frame.is-inner {
+  stroke-dasharray: 5 7;
+  stroke-opacity: 0.26;
+}
+
+.map-boss-halo {
+  fill: color-mix(in srgb, #f59e0b 9%, transparent);
+  stroke: #f59e0b;
+  stroke-width: 1.2;
+  stroke-opacity: 0.28;
+  stroke-dasharray: 4 7;
+}
+
+/* Constellation Web vs Sequential Progression Route */
+.conduit-path {
+  fill: none;
+  stroke-linecap: round;
+  transition: stroke 220ms ease, stroke-opacity 220ms ease, stroke-width 220ms ease;
+}
+
+.conduit-web {
+  stroke: var(--conduit-color, var(--text-muted));
+  stroke-width: 1.5;
+  stroke-opacity: 0.22;
+}
+
+.conduit-web.is-live {
+  stroke: var(--conduit-color, var(--cyan));
+  stroke-opacity: 0.36;
+  stroke-width: 1.8;
+}
+
+.conduit-web.is-highlight,
+.conduit-web.is-hover-highlight {
+  stroke: var(--conduit-color, var(--cyan));
+  stroke-opacity: 0.85;
+  stroke-width: 2.5;
+}
+
+.conduit-route {
+  stroke: var(--text-muted);
+  stroke-width: 2.4;
+  stroke-opacity: 0.32;
+  stroke-dasharray: 5 7;
+}
+
+.conduit-route.is-done {
+  stroke: var(--success);
+  stroke-opacity: 0.9;
+  stroke-dasharray: none;
+  stroke-width: 3.1;
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--success) 55%, transparent));
+}
+
+.conduit-route.is-active {
+  stroke: var(--cyan);
+  stroke-opacity: 0.95;
+  stroke-width: 3.3;
+  stroke-dasharray: 8 7;
+  animation: conduitFlow 1.2s linear infinite;
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--cyan) 65%, transparent));
+}
+
+@keyframes conduitFlow {
+  from {
+    stroke-dashoffset: 30;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes nodePulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--pulse-color, var(--cyan)) 55%, transparent), var(--shadow-card);
+  }
+  70% {
+    box-shadow: 0 0 0 9px color-mix(in srgb, var(--pulse-color, var(--cyan)) 0%, transparent), var(--shadow-card);
+  }
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--pulse-color, var(--cyan)) 0%, transparent), var(--shadow-card);
+  }
+}
+
+/* Galaxy Constellation Nodes */
+.galaxy-node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px 8px 8px;
+  width: 140px;
+  border-radius: 13px;
+  background: var(--panel);
+  border: 1.5px solid var(--border);
+  color: var(--text-main);
+  text-align: left;
+  box-shadow: var(--shadow-card);
+  transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+  z-index: 2;
+}
+
+.galaxy-node:hover {
+  transform: translate(-50%, -54%);
+  border-color: var(--world-color, var(--cyan));
+  z-index: 4;
+}
+
+.galaxy-node.is-next {
+  --pulse-color: var(--world-color, var(--cyan));
+  border-color: var(--world-color, var(--cyan));
+  animation: nodePulse 2.4s ease-out infinite;
+}
+
+.galaxy-node.is-selected {
+  border-color: var(--world-color, var(--cyan));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--world-color, var(--cyan)) 48%, transparent), var(--shadow-elevated);
+  z-index: 5;
+}
+
+.galaxy-node.is-locked {
+  opacity: 0.66;
+}
+
+.galaxy-node-ring {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--world-color, var(--primary)) 16%, var(--bg-secondary));
+  border: 1px solid color-mix(in srgb, var(--world-color, var(--primary)) 48%, transparent);
+  flex-shrink: 0;
+}
+
+.galaxy-node.is-done .galaxy-node-ring {
+  background: var(--success-soft);
+  border-color: var(--success);
+}
+
+.galaxy-node-num {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.8rem;
+  color: var(--text-main);
+}
+
+.galaxy-node-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+
+.galaxy-node-title {
+  font-weight: 700;
+  font-size: 0.74rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.galaxy-node-meta {
+  font-size: 0.66rem;
+  color: var(--text-secondary);
+}
+
+.node-corner-icon {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--panel-elevated);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+
+.node-corner-icon svg {
+  width: 11px;
+  height: 11px;
+}
+
+.node-corner-icon.is-done {
+  background: var(--success);
+  border-color: var(--success);
+  color: #062118;
+}
+
+/* Sector Mission Nodes & Role Silhouettes */
+.sector-node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 6px;
+  width: 104px;
+  border-radius: 13px;
+  background: var(--panel);
+  border: 1.5px solid var(--border);
+  color: var(--text-main);
+  box-shadow: var(--shadow-card);
+  transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+  z-index: 2;
+}
+
+.sector-node:hover {
+  transform: translate(-50%, -55%);
+  border-color: var(--world-color, var(--cyan));
+  z-index: 4;
+}
+
+.sector-node.role-entry {
+  border-radius: 16px;
+  background: linear-gradient(155deg, var(--panel) 0%, color-mix(in srgb, var(--cyan) 10%, var(--panel)) 100%);
+}
+
+.sector-node.role-forge {
+  border-radius: 18px;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--world-color, var(--primary)) 16%, transparent), var(--shadow-card);
+  background: linear-gradient(160deg, var(--panel) 0%, color-mix(in srgb, var(--world-color, var(--primary)) 14%, var(--panel)) 100%);
+}
+
+.sector-node.role-gate {
+  border-radius: 10px;
+  border-style: dashed;
+}
+
+.sector-node.is-unlocked {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--world-color, var(--cyan)) 60%, var(--border));
+}
+
+.sector-node.is-next {
+  --pulse-color: var(--cyan);
+  border-color: var(--cyan);
+  animation: nodePulse 2.2s ease-out infinite;
+  z-index: 4;
+}
+
+.sector-node.is-done {
+  border-style: solid;
+  border-color: var(--success);
+}
+
+.sector-node.is-locked {
+  opacity: 0.6;
+}
+
+.sector-node.is-selected {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--cyan) 48%, transparent), var(--shadow-elevated);
+  z-index: 5;
+}
+
+.sector-node.is-boss {
+  width: 106px;
+  padding: 9px 7px;
+  border-radius: 16px;
+  border-style: solid;
+  border-color: rgba(245, 158, 11, 0.72);
+  background: linear-gradient(160deg, var(--panel) 0%, rgba(245, 158, 11, 0.16) 100%);
+  box-shadow: 0 0 18px color-mix(in srgb, #f59e0b 18%, transparent), var(--shadow-card);
+}
+
+.sector-node.is-boss.is-next {
+  --pulse-color: #f59e0b;
+  border-color: #f59e0b;
+}
+
+.sector-node-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.78rem;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  color: var(--text-main);
+}
+
+.sector-node.role-forge .sector-node-badge {
+  border-radius: 50%;
+}
+
+.sector-node.is-unlocked .sector-node-badge {
+  background: var(--cyan-soft);
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+
+.sector-node.is-done .sector-node-badge {
+  background: var(--success-soft);
+  border-color: var(--success);
+  color: var(--success);
+}
+
+.sector-node.is-boss .sector-node-badge {
+  background: var(--warning-soft);
+  border-color: var(--warning);
+  color: var(--warning);
+}
+
+.sector-node.is-boss .sector-node-badge svg {
+  width: 15px;
+  height: 15px;
+}
+
+.sector-node-label {
+  font-size: 0.66rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  word-break: normal;
+  overflow-wrap: break-word;
+  width: 100%;
+}
+
+.sector-node-stars {
+  display: flex;
+  gap: 2px;
+  font-size: 0.65rem;
+  line-height: 1;
+}
+
+.sector-node-stars .node-star {
+  color: var(--text-muted);
+}
+
+.sector-node-stars .node-star.lit {
+  color: var(--warning);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .conduit-route.is-active,
+  .galaxy-node.is-next,
+  .sector-node.is-next {
+    animation: none;
+  }
+}
+
+[data-reduced-motion="true"] .conduit-route.is-active,
+[data-reduced-motion="true"] .galaxy-node.is-next,
+[data-reduced-motion="true"] .sector-node.is-next {
+  animation: none;
+}
+
+/* Map Inspector Panel */
+.map-inspector-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  border-color: var(--border-strong);
+}
+
+.inspector-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.inspector-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.topic-chip {
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: 7px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+
+.inspector-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.inspector-stats.cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.inspector-stat {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}

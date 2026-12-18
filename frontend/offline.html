@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CODEQUEST — Нет подключения</title>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        background: #080B16;
+        color: #F4F6FF;
+        font-family: Inter, system-ui, sans-serif;
+        padding: 24px;
+      }
+      .card {
+        max-width: 440px;
+        background: #151C31;
+        border: 1px solid rgba(154, 167, 194, 0.2);
+        border-radius: 16px;
+        padding: 32px;
+        text-align: center;
+      }
+      h1 { margin: 0 0 12px; font-size: 24px; }
+      p { color: #9AA7C2; line-height: 1.6; margin: 0 0 24px; }
+      button {
+        background: #6D7CFF;
+        color: #fff;
+        border: 0;
+        border-radius: 10px;
+        padding: 12px 24px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <h1>Нет соединения с сервером</h1>
+      <p>Ваши черновики кода сохранены локально. Подключитесь к сети, чтобы запустить проверку миссий и синхронизировать XP и ByteCoins.</p>
+      <button onclick="window.location.reload()">Повторить попытку</button>
+    </main>
+  </body>
+</html>

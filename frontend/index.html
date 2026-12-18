@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CODEQUEST — Learn Code. Control the World.</title>
+    <meta
+      name="description"
+      content="Интерактивная браузерная образовательная игра для изучения программирования через управление виртуальным роботом на игровом языке CODEQUEST в 10 цифровых мирах."
+    />
+    <meta property="og:title" content="CODEQUEST — Don't Just Learn Code. Control the World." />
+    <meta
+      property="og:description"
+      content="10 миров, 110 миссий, собственный игровой язык CODEQUEST, система XP и коллекция роботов."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#0B0C10" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="CODEQUEST" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" href="/assets/images/pwa-192x192.png" />
+    <script>
+      (function () {
+        try {
+          if (localStorage.getItem("cq_asset_v") !== "8") {
+            localStorage.setItem("cq_asset_v", "8");
+            var hadController = !!(navigator.serviceWorker && navigator.serviceWorker.controller);
+            var tasks = [];
+            if (window.caches && caches.keys) {
+              tasks.push(caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }));
+            }
+            if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+              tasks.push(navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); }));
+            }
+            if (hadController && tasks.length) {
+              Promise.all(tasks).finally(function () { window.location.reload(); });
+            }
+          }
+        } catch (e) {}
+      })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Sora:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="/assets/css/tokens.css" />
+    <link rel="stylesheet" href="/assets/css/reset.css" />
+    <link rel="stylesheet" href="/assets/css/layout.css?v=8" />
+    <link rel="stylesheet" href="/assets/css/components.css?v=8" />
+    <link rel="stylesheet" href="/assets/css/pages.css?v=8" />
+    <link rel="stylesheet" href="/assets/css/game.css?v=8" />
+    <link rel="stylesheet" href="/assets/css/responsive.css?v=8" />
+
+    <script defer src="/assets/vendor/lucide.min.js"></script>
+    <script defer src="/assets/vendor/gsap.min.js"></script>
+    <script defer src="/assets/vendor/chart.umd.min.js"></script>
+    <script defer src="/assets/vendor/howler.min.js"></script>
+    <script defer src="/assets/vendor/phaser.min.js"></script>
+    <script type="module" src="/assets/js/app.js?v=8"></script>
+  </head>
+  <body>
+    <div id="app" class="app-root">
+      <div class="boot-loader" aria-live="polite">
+        <div class="boot-spinner" aria-hidden="true"></div>
+        <p>Загрузка CODEQUEST...</p>
+      </div>
+    </div>
+    <div id="toast-root" class="toast-root" aria-live="polite"></div>
+    <div id="modal-root" class="modal-root"></div>
+  </body>
+</html>

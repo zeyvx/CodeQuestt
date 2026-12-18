@@ -1,0 +1,409 @@
+html,
+body,
+.app-root {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+@media (max-width: 1120px) {
+  .landing-hero-inner,
+  .dashboard-split,
+  .arena-workspace,
+  .customizer-grid,
+  .shop-showcase-banner,
+  .bento-grid-3,
+  .galaxy-workspace,
+  .sector-workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .landing-hero-inner {
+    padding: 40px 24px;
+    gap: 32px;
+  }
+
+  .arena-shell {
+    min-height: auto;
+  }
+
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 901px) {
+  .mobile-menu-btn,
+  .public-mobile-nav {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .app-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    transform: translateX(-104%);
+    transition: transform var(--transition-med);
+    width: 268px;
+    box-shadow: var(--shadow-elevated);
+    z-index: 50;
+  }
+
+  .sidebar.open {
+    transform: translateX(0);
+  }
+
+  .sidebar-backdrop.open {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 6, 10, 0.56);
+    z-index: 44;
+  }
+
+  .mobile-menu-btn {
+    display: inline-flex;
+  }
+
+  .public-nav-links {
+    display: none;
+  }
+
+  .public-header-inner {
+    padding: 10px 16px;
+    gap: 10px;
+  }
+
+  .public-header-cta .btn {
+    min-height: 40px;
+    padding: 8px 12px;
+    font-size: 0.82rem;
+  }
+
+  .public-mobile-nav.open {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px 16px 14px;
+    border-top: 1px solid var(--border);
+    background: var(--bg-secondary);
+  }
+
+  .public-mobile-link {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    padding: 10px 12px;
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .public-mobile-link.active,
+  .public-mobile-link:hover {
+    color: var(--text-main);
+    background: var(--primary-soft);
+  }
+
+  .public-page-container {
+    padding: 24px 18px;
+  }
+
+  .landing-hero {
+    min-height: auto;
+  }
+
+  .landing-section {
+    padding: 48px 18px;
+  }
+
+  .world-grid,
+  .grid-2,
+  .grid-3,
+  .grid-4,
+  .auth-split,
+  .podium-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-showcase-pane {
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+    padding: 24px;
+  }
+
+  .dashboard-hero-card {
+    grid-template-columns: 1fr;
+    text-align: center;
+    justify-items: center;
+  }
+
+  .dashboard-hero-card .meta-line {
+    justify-content: center;
+  }
+
+  .dashboard-hero-card .progress-track {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .dashboard-hero-cta {
+    align-items: center;
+    text-align: center;
+    width: 100%;
+  }
+
+  .page-content {
+    padding: 18px 14px 88px;
+  }
+
+  .page-content-arena {
+    padding: 14px 12px 88px;
+  }
+
+  .hud-metric-strip {
+    display: none;
+  }
+
+  .icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .swatch-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .seg-btn {
+    min-height: 40px;
+    padding: 8px 12px;
+  }
+
+  .shop-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .shop-filter-controls {
+    width: 100%;
+  }
+
+  .shop-search-input,
+  .shop-sort-select {
+    flex: 1 1 160px;
+    width: auto;
+  }
+
+  .map-stage-scroll {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .galaxy-stage,
+  .sector-map-stage {
+    min-width: 760px;
+  }
+
+  .toast-root {
+    left: 12px;
+    right: 12px;
+    bottom: 76px;
+  }
+
+  .toast {
+    min-width: 0;
+    max-width: none;
+    width: 100%;
+  }
+
+  .mobile-bottom-nav {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: calc(64px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: var(--bg-secondary);
+    border-top: 1px solid var(--border);
+    z-index: 45;
+  }
+
+  .mobile-bottom-link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font-size: 0.7rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    min-height: 44px;
+  }
+
+  .mobile-bottom-link.active {
+    color: var(--cyan);
+    font-weight: 600;
+  }
+
+  .mobile-bottom-link svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+@media (max-width: 640px) {
+  .cmd-ref-grid {
+    grid-template-columns: 1fr;
+    max-height: 50vh;
+  }
+
+  .shop-filter-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .shop-search-input,
+  .shop-sort-select {
+    width: 100%;
+    flex: none;
+  }
+}
+
+@media (max-width: 540px) {
+  .kpi-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .public-page-container {
+    padding: 18px 14px;
+  }
+
+  .panel {
+    padding: 18px 14px;
+  }
+
+  .topbar {
+    padding: 0 12px;
+    gap: 8px;
+  }
+
+  .topbar-page-title {
+    font-size: 0.96rem;
+  }
+
+  .public-header-inner {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .brand-wordmark {
+    font-size: 1rem;
+  }
+
+  .public-header-cta {
+    gap: 6px;
+  }
+
+  .public-header-cta .btn {
+    padding: 7px 10px;
+    font-size: 0.78rem;
+  }
+
+  .landing-hero-inner,
+  .landing-section {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .hero-robot-showcase {
+    padding: 18px 14px;
+  }
+
+  .hero-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .arena-header-bar {
+    padding: 12px 14px;
+  }
+
+  .arena-canvas-card {
+    padding: 12px;
+  }
+
+  .arena-stage-goal-actions {
+    margin-left: 0;
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .phaser-mount {
+    min-height: 240px;
+    padding: 4px;
+  }
+
+  .editor-toolbar {
+    padding: 8px 10px;
+  }
+
+  .editor-toolbar .btn-sm {
+    min-height: 36px;
+    padding: 0 10px;
+  }
+
+  .editor-mount,
+  .editor-mount .cm-editor,
+  .editor-fallback-ta {
+    min-height: 240px;
+    max-height: 340px;
+  }
+
+  .console-output {
+    min-height: 76px;
+    max-height: 150px;
+  }
+
+  .modal-backdrop {
+    padding: 12px;
+  }
+
+  .modal-card {
+    padding: 20px 16px;
+    border-radius: var(--radius-lg);
+  }
+
+  .map-stage-panel,
+  .map-inspector-panel {
+    padding: 14px;
+  }
+
+  .galaxy-stage,
+  .sector-map-stage {
+    min-width: 760px;
+    height: 480px;
+  }
+
+  .world-constellation-header {
+    padding: 18px;
+  }
+
+  .segmented {
+    width: 100%;
+  }
+
+  .segmented .seg-btn {
+    flex: 1 1 auto;
+    text-align: center;
+    font-size: 0.8rem;
+    padding: 7px 8px;
+  }
+}

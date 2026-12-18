@@ -1,0 +1,182 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: var(--font-size-base);
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--text-main);
+  font-family: var(--font-body);
+  line-height: 1.58;
+  overflow-x: hidden;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color var(--transition-med), color var(--transition-fast);
+}
+
+/* Route-specific atmospheric backgrounds (distinct page identities) */
+body[data-theme="dark"][data-route-group="landing"] {
+  background-image:
+    radial-gradient(ellipse 80% 50% at 18% -10%, rgba(124, 92, 255, 0.14), transparent 60%),
+    radial-gradient(ellipse 65% 40% at 88% 12%, rgba(34, 211, 238, 0.08), transparent 55%);
+}
+
+body[data-theme="dark"][data-route-group="dashboard"] {
+  background-image:
+    radial-gradient(ellipse 75% 45% at 85% 0%, rgba(52, 211, 153, 0.09), transparent 58%),
+    radial-gradient(ellipse 60% 45% at 15% 15%, rgba(124, 92, 255, 0.08), transparent 60%);
+}
+
+body[data-theme="dark"][data-route-group="worlds"] {
+  background-color: #0D0B14;
+  background-image:
+    radial-gradient(circle at 22% 14%, rgba(124, 92, 255, 0.16), transparent 48%),
+    radial-gradient(circle at 84% 72%, rgba(34, 211, 238, 0.1), transparent 52%);
+}
+
+body[data-theme="dark"][data-route-group="shop"] {
+  background-color: #100E13;
+  background-image:
+    radial-gradient(ellipse 70% 48% at 50% 0%, rgba(245, 158, 11, 0.1), transparent 60%),
+    radial-gradient(ellipse 60% 45% at 15% 85%, rgba(192, 132, 252, 0.08), transparent 55%);
+}
+
+body[data-theme="dark"][data-route-group="arena"] {
+  background-color: #090B0F;
+  background-image: radial-gradient(ellipse 75% 50% at 50% -12%, rgba(34, 211, 238, 0.07), transparent 60%);
+}
+
+body[data-theme="dark"][data-route-group="social"] {
+  background-color: #0F1016;
+  background-image:
+    radial-gradient(ellipse 70% 45% at 75% 5%, rgba(245, 158, 11, 0.09), transparent 55%),
+    radial-gradient(ellipse 50% 45% at 20% 80%, rgba(124, 92, 255, 0.08), transparent 55%);
+}
+
+body[data-theme="light"][data-route-group="worlds"] {
+  background-color: #F2F1FA;
+  background-image: radial-gradient(circle at 80% 10%, rgba(91, 61, 245, 0.08), transparent 50%);
+}
+
+body[data-theme="light"][data-route-group="shop"] {
+  background-color: #F7F4EC;
+  background-image: radial-gradient(circle at 50% 0%, rgba(217, 119, 6, 0.08), transparent 52%);
+}
+
+body[data-theme="light"][data-route-group="arena"] {
+  background-color: #EFEFF4;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  margin: 0;
+  line-height: 1.16;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Custom sleek scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(161, 167, 187, 0.22);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(161, 167, 187, 0.38);
+}
+
+@keyframes routeFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.route-enter {
+  animation: routeFadeIn 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+[data-reduced-motion="true"] *,
+[data-reduced-motion="true"] *::before,
+[data-reduced-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}

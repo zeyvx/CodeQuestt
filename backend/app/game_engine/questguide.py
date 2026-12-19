@@ -39,6 +39,7 @@ class RuleBasedQuestGuide:
 
         if not code.strip():
             return {
+                "status": "failed",
                 "diagnosis": "Редактор кода пока пуст.",
                 "suggestion": "Начните с базовой команды, например move(), и нажмите ЗАПУСТИТЬ, чтобы увидеть реакцию робота.",
                 "concept_tip": concept_tip,
@@ -68,6 +69,7 @@ class RuleBasedQuestGuide:
                 suggestion = "Сверьте логику программы с целью миссии и проверьте промежуточные значения через say()."
 
             return {
+                "status": "failed",
                 "diagnosis": msg,
                 "suggestion": suggestion,
                 "concept_tip": concept_tip,
@@ -76,6 +78,7 @@ class RuleBasedQuestGuide:
 
         if failure_reason:
             return {
+                "status": "failed",
                 "diagnosis": failure_reason,
                 "suggestion": "Программа завершилась без сбоя, но цель миссии выполнена не полностью. Проверьте кристаллы, терминалы и итоговую клетку (G).",
                 "concept_tip": concept_tip,
@@ -83,6 +86,7 @@ class RuleBasedQuestGuide:
             }
 
         return {
+            "status": "passed",
             "diagnosis": "Код выглядит корректно!",
             "suggestion": "Можете запустить программу или оптимизировать количество команд для получения 3 звёзд.",
             "concept_tip": concept_tip,

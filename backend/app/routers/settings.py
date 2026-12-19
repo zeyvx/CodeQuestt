@@ -58,6 +58,14 @@ def change_password(
         "UPDATE users SET password_hash = ? WHERE id = ?",
         (hash_password(payload.new_password), user["id"]),
     )
+    current_session_id = user.get("session_id")
+    if current_session_id is not None:
+        conn.execute(
+            "DELETE FROM user_sessions WHERE user_id = ? AND id != ?",
+            (user["id"], current_session_id),
+        )
+    else:
+        conn.execute("DELETE FROM user_sessions WHERE user_id = ?", (user["id"],))
     return {"ok": True}
 
 

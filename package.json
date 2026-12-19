@@ -1,6 +1,7 @@
 {
   "name": "codequest",
   "private": true,
+  "type": "module",
   "version": "1.0.0",
   "scripts": {
     "postinstall": "python3 backend/run_preview.py --bootstrap-only",

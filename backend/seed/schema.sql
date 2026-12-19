@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS user_profiles (
     level INTEGER NOT NULL DEFAULT 1 CHECK (level >= 1),
     rank_title TEXT NOT NULL DEFAULT 'Rookie',
     byte_coins INTEGER NOT NULL DEFAULT 0 CHECK (byte_coins >= 0),
-    streak_days INTEGER NOT NULL DEFAULT 1 CHECK (streak_days >= 0),
+    streak_days INTEGER NOT NULL DEFAULT 0 CHECK (streak_days >= 0),
     last_practice_date TEXT,
     last_level_up_at TEXT,
     onboarding_completed INTEGER NOT NULL DEFAULT 0 CHECK (onboarding_completed IN (0, 1)),
@@ -333,6 +333,21 @@ CREATE TABLE IF NOT EXISTS user_quiz_progress (
     UNIQUE (user_id, world_id, quiz_slug),
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (world_id) REFERENCES worlds(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS seed_meta (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL,
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS quest_level_credits (
+    user_id INTEGER NOT NULL,
+    level_id INTEGER NOT NULL,
+    credit_date TEXT NOT NULL,
+    PRIMARY KEY (user_id, level_id, credit_date),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (level_id) REFERENCES levels(id) ON DELETE CASCADE
 );
 
 CREATE INDEX IF NOT EXISTS idx_sessions_token_hash ON user_sessions(token_hash);

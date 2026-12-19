@@ -1,5 +1,5 @@
 import { api } from "../api.js";
-import { t } from "../i18n/index.js";
+import { t, localizedField } from "../i18n/index.js";
 import { esc, rarityLabel, renderIcons } from "../utils/dom.js";
 import { renderWorkspaceShell } from "../components/nav.js";
 
@@ -53,7 +53,7 @@ export async function renderAchievements(root) {
                 <span class="meta-sep">·</span>
                 <span class="tabular-nums">+${a.xp_reward} XP · +${a.coin_reward} BC</span>
               </div>
-              <h3 style="font-size:1rem;margin:4px 0;">${esc(a.title_ru)}</h3>
+              <h3 style="font-size:1rem;margin:4px 0;">${esc(localizedField(a, "title"))}</h3>
               <p style="font-size:0.84rem;color:var(--text-secondary);">${esc(a.description_ru)}</p>
               ${a.unlocked && a.unlocked_at ? `<div style="font-size:0.76rem;color:var(--success);margin-top:6px;">Получено: ${esc(a.unlocked_at)}</div>` : ""}
             </div>

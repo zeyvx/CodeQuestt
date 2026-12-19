@@ -203,18 +203,23 @@ def get_world_levels(
             "prereqs": node_meta.get("prereqs", []),
         })
 
+    topo = WORLD_TOPOLOGY.get(world["order_index"], {})
     return {
         "world": {
             "id": world["id"],
             "order_index": world["order_index"],
             "title_ru": world["title_ru"],
             "title_en": world["title_en"],
+            "title_uz": world["title_uz"],
             "subtitle_ru": world["subtitle_ru"],
             "description_ru": world["description_ru"],
+            "description_en": world["description_en"],
+            "description_uz": world["description_uz"],
             "topics": json.loads(world["topics_json"]),
             "theme_color": world["theme_color"],
             "required_level": world["required_level"],
             "is_unlocked": world_unlocked,
+            "unlock_rule_ru": topo.get("unlock_rule_ru", ""),
         },
         "levels": out_levels,
         "topology": {

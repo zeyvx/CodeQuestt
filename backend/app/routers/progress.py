@@ -45,12 +45,15 @@ def get_overview_progress(
         "SELECT COUNT(*) FROM user_achievements WHERE user_id = ?",
         (user["id"],),
     ).fetchone()[0]
+    achievements_total = conn.execute(
+        "SELECT COUNT(*) FROM achievements",
+    ).fetchone()[0]
 
     # Continue Journey: highest unlocked incomplete level, or latest unlocked level
     cont = conn.execute(
         """
-        SELECT l.id AS level_id, l.title_ru, l.order_index, l.goal_ru,
-               w.id AS world_id, w.title_ru AS world_title_ru, w.order_index AS world_order
+        SELECT l.id AS level_id, l.title_ru, l.title_en, l.title_uz, l.order_index, l.goal_ru,
+               w.id AS world_id, w.title_ru AS world_title_ru, w.title_en AS world_title_en, w.title_uz AS world_title_uz, w.order_index AS world_order
         FROM user_level_progress ulp
         JOIN levels l ON l.id = ulp.level_id
         JOIN worlds w ON w.id = l.world_id
@@ -64,8 +67,8 @@ def get_overview_progress(
     if not cont:
         cont = conn.execute(
             """
-            SELECT l.id AS level_id, l.title_ru, l.order_index, l.goal_ru,
-                   w.id AS world_id, w.title_ru AS world_title_ru, w.order_index AS world_order
+            SELECT l.id AS level_id, l.title_ru, l.title_en, l.title_uz, l.order_index, l.goal_ru,
+                   w.id AS world_id, w.title_ru AS world_title_ru, w.title_en AS world_title_en, w.title_uz AS world_title_uz, w.order_index AS world_order
             FROM levels l
             JOIN worlds w ON w.id = l.world_id
             WHERE l.is_published = 1
@@ -83,6 +86,7 @@ def get_overview_progress(
             "total_missions": total_missions,
             "worlds_unlocked": worlds_unlocked,
             "achievements_count": achievements_count,
+            "achievements_total": achievements_total,
         },
         "continue_mission": dict(cont) if cont else None,
         "skills": _compute_skill_bars(conn, user["id"]),

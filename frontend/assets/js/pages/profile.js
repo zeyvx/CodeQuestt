@@ -1,10 +1,10 @@
 import { api } from "../api.js";
 import { state, refreshSession } from "../state.js";
-import { t } from "../i18n/index.js";
+import { t, localizedField } from "../i18n/index.js";
 import { esc, formatDuration, formatNum, rarityLabel, renderIcons } from "../utils/dom.js";
 import { renderRobotSvg } from "../utils/robotSvg.js";
 import { showToast } from "../utils/toast.js";
-import { renderPublicShell, renderWorkspaceShell } from "../components/nav.js?v=7";
+import { renderPublicShell, renderWorkspaceShell } from "../components/nav.js";
 
 export async function renderProfile(root, targetUsername = null) {
   const isPublicLookup = Boolean(targetUsername);
@@ -56,7 +56,7 @@ export async function renderProfile(root, targetUsername = null) {
                   <div class="ach-icon-box"><i data-lucide="${esc(a.icon_name || "award")}"></i></div>
                   <div>
                     <div class="rarity-${esc(a.rarity)}" style="font-size:0.78rem;font-weight:700;">${esc(rarityLabel(a.rarity))}</div>
-                    <div style="font-weight:600;">${esc(a.title_ru)}</div>
+                    <div style="font-weight:600;">${esc(localizedField(a, "title"))}</div>
                   </div>
                 </div>
               `).join("") || `<p style="color:var(--text-secondary);">Достижений пока нет.</p>`}
@@ -170,7 +170,7 @@ function _renderTabBody(tab, p, st, achs, inv, acts) {
             <div class="ach-icon-box"><i data-lucide="${esc(a.icon_name || "award")}"></i></div>
             <div>
               <div class="rarity-${esc(a.rarity)}" style="font-size:0.78rem;font-weight:700;">${esc(rarityLabel(a.rarity))}</div>
-              <div style="font-weight:600;">${esc(a.title_ru)}</div>
+              <div style="font-weight:600;">${esc(localizedField(a, "title"))}</div>
               <div style="font-size:0.82rem;color:var(--text-secondary);">${esc(a.description_ru)}</div>
             </div>
           </div>

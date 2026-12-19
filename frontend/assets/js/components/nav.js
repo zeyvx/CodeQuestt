@@ -3,7 +3,22 @@ import { state, refreshSession } from "../state.js";
 import { t } from "../i18n/index.js";
 import { esc, formatNum, renderIcons } from "../utils/dom.js";
 import { renderRobotSvg } from "../utils/robotSvg.js";
+import { showToast } from "../utils/toast.js";
 import { renderOfflineBanner } from "./pwa.js";
+
+let activeNotifOutsideHandler = null;
+let activeNotifKeyHandler = null;
+
+function _clearNotifListeners() {
+  if (activeNotifOutsideHandler) {
+    document.removeEventListener("click", activeNotifOutsideHandler);
+    activeNotifOutsideHandler = null;
+  }
+  if (activeNotifKeyHandler) {
+    document.removeEventListener("keydown", activeNotifKeyHandler);
+    activeNotifKeyHandler = null;
+  }
+}
 
 export function renderPublicShell(pageTitle, innerHtml) {
   const isAuth = Boolean(state.user);
@@ -222,13 +237,37 @@ export function bindShellEvents(navigate) {
 
   const notifBtn = document.getElementById("notif-toggle-btn");
   const host = document.getElementById("notif-popover-host");
+  _clearNotifListeners();
   if (notifBtn && host) {
+    const closeNotif = () => {
+      host.innerHTML = "";
+      _clearNotifListeners();
+    };
+    const attachDismiss = () => {
+      _clearNotifListeners();
+      activeNotifOutsideHandler = (ev) => {
+        if (!host.contains(ev.target) && !notifBtn.contains(ev.target)) {
+          closeNotif();
+        }
+      };
+      activeNotifKeyHandler = (ev) => {
+        if (ev.key === "Escape") closeNotif();
+      };
+      setTimeout(() => {
+        if (host.innerHTML.trim() !== "") {
+          document.addEventListener("click", activeNotifOutsideHandler);
+          document.addEventListener("keydown", activeNotifKeyHandler);
+        }
+      }, 0);
+    };
+
     notifBtn.addEventListener("click", async () => {
       if (host.innerHTML.trim() !== "") {
-        host.innerHTML = "";
+        closeNotif();
         return;
       }
       host.innerHTML = `<div class="popover-panel"><p style="color:var(--text-secondary);">Загрузка уведомлений...</p></div>`;
+      attachDismiss();
       try {
         const res = await api.get("/api/notifications");
         const list = res.notifications || [];
@@ -246,7 +285,7 @@ export function bindShellEvents(navigate) {
               ? `<p style="color:var(--text-secondary);font-size:0.88rem;">Новых уведомлений пока нет.</p>`
               : `<div class="form-stack" style="gap:10px;">
                   ${list.map((n) => `
-                    <div style="padding:10px 12px;border-radius:var(--radius-sm);background:var(--bg-secondary);border:1px solid ${n.is_read ? "var(--border)" : "var(--border-strong)"};display:flex;justify-content:space-between;gap:10px;align-items:flex-start;">
+                    <div data-notif-id="${n.id}" style="padding:10px 12px;border-radius:var(--radius-sm);background:var(--bg-secondary);border:1px solid ${n.is_read ? "var(--border)" : "var(--border-strong)"};display:flex;justify-content:space-between;gap:10px;align-items:flex-start;">
                       <div style="min-width:0;">
                         <div style="font-weight:600;font-size:0.86rem;">${esc(n.title)}</div>
                         <div style="font-size:0.8rem;color:var(--text-secondary);margin-top:2px;">${esc(n.message || n.body || "")}</div>
@@ -261,18 +300,26 @@ export function bindShellEvents(navigate) {
           </div>
         `;
         renderIcons(host);
-        document.getElementById("notif-close")?.addEventListener("click", () => { host.innerHTML = ""; });
+        document.getElementById("notif-close")?.addEventListener("click", closeNotif);
         document.getElementById("notif-read-all")?.addEventListener("click", async () => {
-          await api.patch("/api/notifications/read-all");
-          await refreshSession();
-          host.innerHTML = "";
+          try {
+            await api.patch("/api/notifications/read-all");
+            await refreshSession();
+            closeNotif();
+          } catch (err) {
+            showToast("Ошибка", err.message || "Не удалось обновить уведомления.", "error");
+          }
         });
         host.querySelectorAll("[data-del-notif]").forEach((btn) => {
           btn.addEventListener("click", async () => {
             const id = btn.getAttribute("data-del-notif");
-            await api.del(`/api/notifications/${id}`);
-            await refreshSession();
-            btn.closest("div[style]")?.remove();
+            try {
+              await api.del(`/api/notifications/${id}`);
+              await refreshSession();
+              host.querySelector(`[data-notif-id="${id}"]`)?.remove();
+            } catch (err) {
+              showToast("Ошибка", err.message || "Не удалось удалить уведомление.", "error");
+            }
           });
         });
       } catch {

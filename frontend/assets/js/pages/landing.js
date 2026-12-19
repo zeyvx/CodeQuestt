@@ -3,7 +3,21 @@ import { state } from "../state.js";
 import { t, localizedField } from "../i18n/index.js";
 import { esc, renderIcons } from "../utils/dom.js";
 import { renderRobotSvg } from "../utils/robotSvg.js";
-import { renderPublicShell } from "../components/nav.js?v=7";
+import { renderPublicShell } from "../components/nav.js";
+
+let heroResizeHandler = null;
+let heroRafId = null;
+
+export function cleanupLanding() {
+  if (heroResizeHandler) {
+    window.removeEventListener("resize", heroResizeHandler);
+    heroResizeHandler = null;
+  }
+  if (heroRafId !== null) {
+    cancelAnimationFrame(heroRafId);
+    heroRafId = null;
+  }
+}
 
 const HERO_MODELS = [
   {
@@ -319,17 +333,22 @@ export async function renderLanding(root, navigate) {
 }
 
 function _startHeroParticles() {
+  cleanupLanding();
   const canvas = document.getElementById("hero-particles");
   if (!canvas || document.documentElement.getAttribute("data-reduced-motion") === "true") return;
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
 
-  const resize = () => {
+  heroResizeHandler = () => {
+    if (!document.body.contains(canvas)) {
+      cleanupLanding();
+      return;
+    }
     canvas.width = canvas.offsetWidth;
     canvas.height = canvas.offsetHeight;
   };
-  resize();
-  window.addEventListener("resize", resize, { passive: true });
+  heroResizeHandler();
+  window.addEventListener("resize", heroResizeHandler, { passive: true });
 
   const pts = Array.from({ length: 30 }, (_, i) => ({
     x: Math.random() * canvas.width,
@@ -341,7 +360,10 @@ function _startHeroParticles() {
   }));
 
   const tick = () => {
-    if (!document.body.contains(canvas)) return;
+    if (!document.body.contains(canvas)) {
+      cleanupLanding();
+      return;
+    }
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     for (const p of pts) {
       p.x = (p.x + p.vx + canvas.width) % canvas.width;
@@ -351,7 +373,7 @@ function _startHeroParticles() {
       ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
       ctx.fill();
     }
-    requestAnimationFrame(tick);
+    heroRafId = requestAnimationFrame(tick);
   };
-  requestAnimationFrame(tick);
+  heroRafId = requestAnimationFrame(tick);
 }

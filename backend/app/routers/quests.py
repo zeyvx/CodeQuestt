@@ -89,7 +89,12 @@ def claim_quest(
     if uq["claimed"]:
         raise HTTPException(status_code=409, detail="Награда за это задание уже получена.")
 
-    conn.execute("UPDATE user_quests SET claimed = 1, updated_at = datetime('now') WHERE id = ?", (uq["id"],))
+    cur = conn.execute(
+        "UPDATE user_quests SET claimed = 1, updated_at = datetime('now') WHERE id = ? AND claimed = 0 AND completed = 1",
+        (uq["id"],),
+    )
+    if cur.rowcount != 1:
+        raise HTTPException(status_code=409, detail="Награда за это задание уже получена.")
     rewards = award_rewards(
         conn,
         user["id"],
@@ -126,11 +131,34 @@ def claim_daily_practice_reward(
     if exists:
         raise HTTPException(status_code=409, detail="Ежедневный бонус за сегодня уже получен.")
 
-    touch_daily_streak(conn, user["id"])
-    conn.execute(
-        "INSERT INTO daily_reward_claims (user_id, claim_date, xp_reward, coin_reward) VALUES (?, ?, 10, 3)",
+    has_activity = conn.execute(
+        """
+        SELECT 1 FROM user_level_progress
+        WHERE user_id = ? AND date(updated_at) = ?
+        LIMIT 1
+        """,
+        (user["id"], today),
+    ).fetchone() or conn.execute(
+        """
+        SELECT 1 FROM quest_level_credits
+        WHERE user_id = ? AND credit_date = ?
+        LIMIT 1
+        """,
+        (user["id"], today),
+    ).fetchone()
+    if not has_activity:
+        raise HTTPException(
+            status_code=400,
+            detail="Сначала запустите или пройдите хотя бы одну миссию сегодня, чтобы получить ежедневный бонус.",
+        )
+
+    cur = conn.execute(
+        "INSERT OR IGNORE INTO daily_reward_claims (user_id, claim_date, xp_reward, coin_reward) VALUES (?, ?, 10, 3)",
         (user["id"], today),
     )
+    if cur.rowcount != 1:
+        raise HTTPException(status_code=409, detail="Ежедневный бонус за сегодня уже получен.")
+    touch_daily_streak(conn, user["id"])
     rewards = award_rewards(
         conn,
         user["id"],

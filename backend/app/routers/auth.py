@@ -144,8 +144,16 @@ def logout(
     response: Response,
     conn: sqlite3.Connection = Depends(get_db),
 ) -> dict[str, bool]:
-    raw_token = request.cookies.get(SESSION_COOKIE_NAME)
-    if raw_token:
+    tokens: list[str] = []
+    cookie_token = request.cookies.get(SESSION_COOKIE_NAME)
+    if cookie_token:
+        tokens.append(cookie_token)
+    auth_header = request.headers.get("authorization") or ""
+    if auth_header.lower().startswith("bearer "):
+        bearer_token = auth_header[7:].strip()
+        if bearer_token and bearer_token not in tokens:
+            tokens.append(bearer_token)
+    for raw_token in tokens:
         conn.execute("DELETE FROM user_sessions WHERE token_hash = ?", (hash_token(raw_token),))
     clear_session_cookie(request, response)
     return {"ok": True}
@@ -174,6 +182,9 @@ def bootstrap_admin(
     response: Response,
     conn: sqlite3.Connection = Depends(get_db),
 ) -> dict[str, Any]:
+    client_ip = request.client.host if request.client else "unknown"
+    rate_limiter.check(f"bootstrap-admin:{client_ip}", limit=10, window_seconds=300)
+
     admin_count = conn.execute("SELECT COUNT(*) FROM users WHERE role = 'admin'").fetchone()[0]
     if admin_count > 0:
         raise HTTPException(status_code=403, detail="Администратор уже инициализирован.")

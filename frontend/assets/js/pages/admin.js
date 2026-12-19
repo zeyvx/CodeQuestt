@@ -246,18 +246,29 @@ export async function renderAdmin(root, navigate) {
       });
     });
 
-    document.getElementById("adm-user-search-btn")?.addEventListener("click", () => {
+    const runUserSearch = () => {
       userSearch = document.getElementById("adm-user-search")?.value || "";
       loadAndRender();
+    };
+    document.getElementById("adm-user-search-btn")?.addEventListener("click", runUserSearch);
+    document.getElementById("adm-user-search")?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        runUserSearch();
+      }
     });
 
     root.querySelectorAll("[data-toggle-block]").forEach((btn) => {
       btn.addEventListener("click", async () => {
         const uid = btn.getAttribute("data-toggle-block");
         const cur = btn.getAttribute("data-cur-block") === "1";
-        await api.patch(`/api/admin/users/${uid}`, { is_blocked: !cur });
-        showToast("Обновлено", "Статус пользователя изменён.", "success");
-        loadAndRender();
+        try {
+          await api.patch(`/api/admin/users/${uid}`, { is_blocked: !cur });
+          showToast("Обновлено", "Статус пользователя изменён.", "success");
+          loadAndRender();
+        } catch (err) {
+          showToast("Ошибка", err.message, "error");
+        }
       });
     });
 
@@ -265,9 +276,13 @@ export async function renderAdmin(root, navigate) {
       btn.addEventListener("click", async () => {
         const wid = btn.getAttribute("data-toggle-world");
         const cur = btn.getAttribute("data-pub") === "1";
-        await api.patch(`/api/admin/worlds/${wid}`, { is_published: !cur });
-        showToast("Мир обновлён", "", "success");
-        loadAndRender();
+        try {
+          await api.patch(`/api/admin/worlds/${wid}`, { is_published: !cur });
+          showToast("Мир обновлён", "", "success");
+          loadAndRender();
+        } catch (err) {
+          showToast("Ошибка", err.message, "error");
+        }
       });
     });
 

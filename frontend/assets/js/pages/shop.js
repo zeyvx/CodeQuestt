@@ -5,7 +5,7 @@ import { esc, formatNum, rarityLabel, renderIcons } from "../utils/dom.js";
 import { renderRobotSvg } from "../utils/robotSvg.js";
 import { sound } from "../utils/sound.js";
 import { celebrateRewards, showToast } from "../utils/toast.js";
-import { renderPublicShell, renderWorkspaceShell } from "../components/nav.js?v=7";
+import { renderPublicShell, renderWorkspaceShell } from "../components/nav.js";
 
 function shell(title, html) {
   return state.user ? renderWorkspaceShell(title, html) : renderPublicShell(title, html);
@@ -17,10 +17,15 @@ export async function renderShop(root) {
   let filterSearch = "";
   let sortMode = "level";
   let selectedSkinId = null;
+  let searchTimer = null;
 
   root.innerHTML = shell(t("shop.title"), `<div class="panel">${t("common.loading")}</div>`);
 
   const loadAndRender = async () => {
+    const prevSearch = document.getElementById("shop-search-input");
+    const wasSearchFocused = prevSearch && document.activeElement === prevSearch;
+    const selStart = wasSearchFocused ? prevSearch.selectionStart : null;
+    const selEnd = wasSearchFocused ? prevSearch.selectionEnd : null;
     let data, historyData = { history: [] };
     try {
       const qs = new URLSearchParams({ sort: sortMode });
@@ -151,6 +156,15 @@ export async function renderShop(root) {
 
     root.innerHTML = shell(t("shop.title"), inner);
     renderIcons(root);
+    if (wasSearchFocused) {
+      const nextSearch = document.getElementById("shop-search-input");
+      if (nextSearch) {
+        nextSearch.focus();
+        if (typeof selStart === "number" && typeof selEnd === "number") {
+          try { nextSearch.setSelectionRange(selStart, selEnd); } catch { /* ignore */ }
+        }
+      }
+    }
 
     root.querySelectorAll("[data-select-skin]").forEach((card) => {
       card.addEventListener("click", (e) => {
@@ -184,7 +198,6 @@ export async function renderShop(root) {
     });
 
     const searchInput = document.getElementById("shop-search-input");
-    let searchTimer;
     searchInput?.addEventListener("input", (e) => {
       filterSearch = e.target.value;
       clearTimeout(searchTimer);

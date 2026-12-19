@@ -1,18 +1,18 @@
 import { state } from "./state.js";
-import { renderLanding } from "./pages/landing.js?v=7";
+import { renderLanding, cleanupLanding } from "./pages/landing.js";
 import { renderLogin, renderRegister } from "./pages/auth.js";
-import { renderDashboard } from "./pages/dashboard.js?v=7";
-import { renderWorldsMap, renderWorldDetails, renderLevelDetails } from "./pages/worlds.js?v=8";
-import { renderArena, cleanupArena } from "./pages/arena.js?v=7";
-import { renderShop } from "./pages/shop.js?v=7";
+import { renderDashboard, cleanupDashboard } from "./pages/dashboard.js";
+import { renderWorldsMap, renderWorldDetails, renderLevelDetails } from "./pages/worlds.js";
+import { renderArena, cleanupArena } from "./pages/arena.js";
+import { renderShop } from "./pages/shop.js";
 import { renderInventory } from "./pages/inventory.js";
-import { renderProfile } from "./pages/profile.js?v=7";
+import { renderProfile } from "./pages/profile.js";
 import { renderAchievements } from "./pages/achievements.js";
-import { renderQuests } from "./pages/quests.js?v=7";
-import { renderLeaderboard } from "./pages/leaderboard.js?v=7";
+import { renderQuests } from "./pages/quests.js";
+import { renderLeaderboard } from "./pages/leaderboard.js";
 import { renderSettings } from "./pages/settings.js";
 import { renderAdmin } from "./pages/admin.js";
-import { renderPublicShell, bindShellEvents } from "./components/nav.js?v=7";
+import { renderPublicShell, bindShellEvents } from "./components/nav.js";
 
 const AUTH_REQUIRED = [
   "/dashboard",
@@ -44,6 +44,8 @@ export function navigate(path) {
 
 export async function renderCurrentRoute() {
   cleanupArena();
+  cleanupLanding();
+  cleanupDashboard();
   if (window.gsap) {
     try {
       window.gsap.killTweensOf("#app *");

@@ -97,7 +97,7 @@ export function renderRegister(root, navigate) {
             </div>
           </div>
           <div class="meta-line">
-            <span>Бесплатно навсегда</span><span class="meta-sep">·</span><span>Без eval()</span><span class="meta-sep">·</span><span>QuestGuide AI</span>
+            <span>Бесплатно навсегда</span><span class="meta-sep">·</span><span>Без eval()</span><span class="meta-sep">·</span><span>Подсказки QuestGuide</span>
           </div>
         </div>
 

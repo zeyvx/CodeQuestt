@@ -1,6 +1,6 @@
 import { api } from "../api.js";
 import { refreshSession } from "../state.js";
-import { t } from "../i18n/index.js";
+import { t, localizedField } from "../i18n/index.js";
 import { esc, rarityLabel, renderIcons } from "../utils/dom.js";
 import { renderRobotSvg } from "../utils/robotSvg.js";
 import { showToast } from "../utils/toast.js";
@@ -131,7 +131,7 @@ export async function renderInventory(root) {
                   <span>${esc(s.chassis_shape)}</span>
                 </div>
                 <h4 style="margin:4px 0;">${esc(s.name)}</h4>
-                <p style="font-size:0.84rem;color:var(--text-secondary);">${esc(s.description_ru)}</p>
+                <p style="font-size:0.84rem;color:var(--text-secondary);">${esc(localizedField(s, "description"))}</p>
               </div>
               <button class="btn ${isEq ? "btn-secondary" : "btn-primary"} btn-sm" data-equip-inv="${s.id}" ${isEq ? "disabled" : ""}>
                 ${isEq ? esc(t("common.equipped")) : esc(t("common.equip"))}

@@ -48,7 +48,10 @@ def list_shop(
             continue
         if search:
             q = search.strip().lower()
-            if q not in s["name"].lower() and q not in s["description_ru"].lower():
+            hay = " ".join(
+                (s["name"] or "", s["description_ru"] or "", s["description_en"] or "", s["description_uz"] or "")
+            ).lower()
+            if q not in hay:
                 continue
         inv_info = owned_map.get(s["id"])
         items.append({

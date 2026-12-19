@@ -152,8 +152,19 @@ def admin_create_level(
     admin: dict[str, Any] = Depends(require_admin),
     conn: sqlite3.Connection = Depends(get_db),
 ) -> dict[str, Any]:
-    if not payload.grid_rows or len(payload.grid_rows) < 3 or len(payload.grid_rows[0]) < 3:
+    rows = payload.grid_rows
+    if not rows or len(rows) < 3 or len(rows[0]) < 3:
         raise HTTPException(status_code=400, detail="Минимальный размер карты — 3x3.")
+    grid_h = len(rows)
+    grid_w = len(rows[0])
+    if grid_h > 12 or grid_w > 12:
+        raise HTTPException(status_code=400, detail="Максимальный размер карты — 12x12.")
+    if any(len(r) != grid_w for r in rows):
+        raise HTTPException(status_code=400, detail="Все строки карты должны иметь одинаковую длину.")
+    if not (0 <= payload.start_x < grid_w and 0 <= payload.start_y < grid_h):
+        raise HTTPException(status_code=400, detail="Стартовые координаты выходят за пределы карты.")
+    if rows[payload.start_y][payload.start_x] == "#":
+        raise HTTPException(status_code=400, detail="Стартовая позиция не может находиться на стене (#).")
     cur = conn.execute(
         """
         INSERT INTO levels (
@@ -162,17 +173,18 @@ def admin_create_level(
             allowed_commands_json, starter_code, solution_code,
             grid_width, grid_height, start_x, start_y, start_dir, grid_json,
             xp_reward, coin_reward, par_commands, hints_json, is_published
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '["move()"]', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
         (
             payload.world_id, payload.order_index, 1 if payload.is_boss else 0, payload.slug,
             payload.title_ru, payload.title_en, payload.title_en,
             payload.story_ru, payload.goal_ru, payload.instructions_ru,
             payload.task_type, payload.concept_tag,
+            json.dumps(payload.allowed_commands, ensure_ascii=False),
             payload.starter_code, payload.solution_code,
-            len(payload.grid_rows[0]), len(payload.grid_rows),
+            grid_w, grid_h,
             payload.start_x, payload.start_y, payload.start_dir,
-            json.dumps(payload.grid_rows),
+            json.dumps(rows),
             payload.xp_reward, payload.coin_reward, payload.par_commands,
             json.dumps(payload.hints, ensure_ascii=False),
             1 if payload.is_published else 0,

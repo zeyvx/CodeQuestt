@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from datetime import datetime, timezone
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -29,7 +30,9 @@ router = APIRouter(prefix="/api/levels", tags=["Levels"])
 def _fetch_level_or_404(conn: sqlite3.Connection, level_id: int) -> sqlite3.Row:
     lvl = conn.execute(
         """
-        SELECT l.*, w.order_index AS world_order, w.title_ru AS world_title_ru, w.theme_color AS world_theme_color
+        SELECT l.*, w.order_index AS world_order,
+               w.title_ru AS world_title_ru, w.title_en AS world_title_en, w.title_uz AS world_title_uz,
+               w.theme_color AS world_theme_color
         FROM levels l
         JOIN worlds w ON w.id = l.world_id
         WHERE l.id = ? AND l.is_published = 1
@@ -182,6 +185,8 @@ def get_level(
             "world_id": lvl["world_id"],
             "world_order": lvl["world_order"],
             "world_title_ru": lvl["world_title_ru"],
+            "world_title_en": lvl["world_title_en"],
+            "world_title_uz": lvl["world_title_uz"],
             "world_theme_color": lvl["world_theme_color"],
             "order_index": lvl["order_index"],
             "is_boss": bool(lvl["is_boss"]),
@@ -274,6 +279,7 @@ def run_level_code(
 
     new_attempts = prog["attempts"] + 1
     effective_hints = max(prog["hints_used"], payload.hints_used)
+    clamped_study_seconds = min(payload.study_seconds_delta, 60)
     conn.execute(
         """
         UPDATE user_profiles
@@ -282,7 +288,7 @@ def run_level_code(
             updated_at = datetime('now')
         WHERE user_id = ?
         """,
-        (payload.study_seconds_delta, user["id"]),
+        (clamped_study_seconds, user["id"]),
     )
 
     rewards_summary = {
@@ -374,14 +380,22 @@ def run_level_code(
             lvl["world_order"],
         )
 
+        today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        credit_cur = conn.execute(
+            "INSERT OR IGNORE INTO quest_level_credits (user_id, level_id, credit_date) VALUES (?, ?, ?)",
+            (user["id"], level_id, today),
+        )
+        credited_today = credit_cur.rowcount == 1
+        counts_for_quests = is_first_completion or credited_today
+
         feats = result.get("features_used", {})
         quest_deltas = {
-            "levels_completed": 1 if is_first_completion else 0,
-            "no_hint_win": 1 if (is_first_completion and effective_hints == 0) else 0,
-            "items_collected": result["crystals_collected"] if is_first_completion else 0,
-            "loop_used": 1 if (is_first_completion and (feats.get("used_for") or feats.get("used_while"))) else 0,
-            "bosses_defeated": 1 if (is_first_completion and lvl["is_boss"]) else 0,
-            "perfect_runs": 1 if (is_first_completion and result["stars"] == 3) else 0,
+            "levels_completed": 1 if counts_for_quests else 0,
+            "no_hint_win": 1 if (counts_for_quests and effective_hints == 0) else 0,
+            "items_collected": result["crystals_collected"] if counts_for_quests else 0,
+            "loop_used": 1 if (counts_for_quests and (feats.get("used_for") or feats.get("used_while"))) else 0,
+            "bosses_defeated": 1 if (counts_for_quests and lvl["is_boss"]) else 0,
+            "perfect_runs": 1 if (counts_for_quests and result["stars"] == 3) else 0,
         }
         update_quest_progress(conn, user["id"], quest_deltas)
         newly_unlocked_achievements = evaluate_achievements(conn, user["id"])

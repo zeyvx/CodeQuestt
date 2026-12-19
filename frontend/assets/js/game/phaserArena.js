@@ -55,6 +55,9 @@ export class PhaserArena {
     this.sceneRef = null;
     this.animTimer = null;
     this.dynamicObjects = [];
+    this.crystalSprites = new Map();
+    this.terminalObjects = new Map();
+    this.doorSprites = new Map();
     this.trailNodes = [];
     this.gridCopy = [];
     this.robotRasterCanvas = null;
@@ -132,6 +135,9 @@ export class PhaserArena {
   _drawPhaserGrid(scene) {
     this.dynamicObjects.forEach((o) => o?.destroy?.());
     this.dynamicObjects = [];
+    this.crystalSprites.clear();
+    this.terminalObjects.clear();
+    this.doorSprites.clear();
     this.trailNodes = [];
     scene.children.removeAll();
 
@@ -190,6 +196,7 @@ export class PhaserArena {
           );
           gem.setStrokeStyle(1.5, 0xffffff, 0.85);
           gem.setData("tileKey", `${x},${y}`);
+          this.crystalSprites.set(`${x},${y}`, gem);
           this.dynamicObjects.push(gem);
           if (scene.tweens && !reducedMotion) {
             scene.tweens.add({
@@ -205,16 +212,18 @@ export class PhaserArena {
           const active = ch === "t";
           const term = scene.add.rectangle(cx, cy, ts * 0.64, ts * 0.64, active ? 0x34d399 : 0xf59e0b, 0.22);
           term.setStrokeStyle(2, active ? 0x34d399 : 0xf59e0b);
-          scene.add.text(cx, cy, "T", {
+          const termLabel = scene.add.text(cx, cy, "T", {
             fontFamily: "JetBrains Mono, monospace",
             fontSize: `${Math.round(ts * 0.34)}px`,
             color: active ? "#34D399" : "#F59E0B",
             fontStyle: "bold",
           }).setOrigin(0.5);
+          this.terminalObjects.set(`${x},${y}`, { rect: term, label: termLabel });
         } else if (ch === "D") {
           const door = scene.add.rectangle(cx, cy, ts - 6, ts - 6, 0x9333ea, 0.34);
           door.setStrokeStyle(2, 0xc084fc);
           door.setData("doorKey", `${x},${y}`);
+          this.doorSprites.set(`${x},${y}`, door);
           this.dynamicObjects.push(door);
         } else if (ch === "X") {
           const haz = scene.add.rectangle(cx, cy, ts * 0.72, ts * 0.72, 0xfb7185, 0.22);
@@ -228,8 +237,14 @@ export class PhaserArena {
         }
 
         if (x === this.level.start_x && y === this.level.start_y) {
-          const pad = scene.add.circle(cx, cy, ts * 0.26, themeColor, 0.14);
+          const pad = scene.add.circle(cx, cy, ts * 0.28, themeColor, 0.14);
           pad.setStrokeStyle(1, themeColor, 0.45);
+          scene.add.text(cx, cy, "S", {
+            fontFamily: "JetBrains Mono, monospace",
+            fontSize: `${Math.round(ts * 0.26)}px`,
+            color: "#94A3B8",
+            fontStyle: "bold",
+          }).setOrigin(0.5).setAlpha(0.65);
         }
       }
     }
@@ -489,11 +504,37 @@ export class PhaserArena {
           this._spawnStepTrail(this.sceneRef, this.currentPos.x, this.currentPos.y);
         }
 
-        if (ev.action === "collect" || ev.action === "interact") {
-          this._drawPhaserGrid(this.sceneRef);
-          this._drawPhaserRobot(this.sceneRef, ev.x, ev.y, ev.dir);
-          this._spawnBurstFx(this.sceneRef, ev.x, ev.y, ev.action === "collect" ? 0x22d3ee : 0x34d399);
-        } else if (this.robotContainer) {
+        if (ev.action === "collect") {
+          const key = `${ev.x},${ev.y}`;
+          const gem = this.crystalSprites.get(key);
+          if (gem) {
+            gem.destroy();
+            this.crystalSprites.delete(key);
+          }
+          this._spawnBurstFx(this.sceneRef, ev.x, ev.y, 0x22d3ee);
+        } else if (ev.action === "interact") {
+          if (ev.ty !== undefined && ev.tx !== undefined) {
+            const termObj = this.terminalObjects.get(`${ev.tx},${ev.ty}`);
+            if (termObj) {
+              termObj.rect.setFillStyle(0x34d399, 0.22);
+              termObj.rect.setStrokeStyle(2, 0x34d399);
+              termObj.label.setColor("#34D399");
+            }
+          }
+          if (Array.isArray(ev.opened_doors)) {
+            ev.opened_doors.forEach(([dx, dy]) => {
+              const dKey = `${dx},${dy}`;
+              const door = this.doorSprites.get(dKey);
+              if (door) {
+                door.destroy();
+                this.doorSprites.delete(dKey);
+              }
+            });
+          }
+          this._spawnBurstFx(this.sceneRef, ev.x, ev.y, 0x34d399);
+        }
+
+        if (this.robotContainer) {
           const ts = this.tileSize;
           const nx = ev.x * ts + ts / 2;
           const ny = ev.y * ts + ts / 2;

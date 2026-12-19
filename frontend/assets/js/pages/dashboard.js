@@ -1,6 +1,6 @@
 import { api } from "../api.js";
 import { state, refreshSession } from "../state.js";
-import { t } from "../i18n/index.js";
+import { t, localizedField } from "../i18n/index.js";
 import { esc, formatNum, renderIcons } from "../utils/dom.js";
 import { renderRobotSvg } from "../utils/robotSvg.js";
 import { renderWorkspaceShell } from "../components/nav.js";
@@ -8,6 +8,13 @@ import { maybeShowOnboarding } from "../components/onboarding.js";
 import { celebrateRewards, showToast } from "../utils/toast.js";
 
 let skillChartInstance = null;
+
+export function cleanupDashboard() {
+  if (skillChartInstance) {
+    skillChartInstance.destroy();
+    skillChartInstance = null;
+  }
+}
 
 export async function renderDashboard(root, navigate) {
   root.innerHTML = renderWorkspaceShell(t("nav.dashboard"), `
@@ -69,7 +76,7 @@ export async function renderDashboard(root, navigate) {
       ${cont ? `
         <div class="dashboard-hero-cta">
           <div class="meta-line"><span>Мир ${cont.world_order}</span><span class="meta-sep">·</span><span>Миссия ${cont.order_index}</span></div>
-          <div class="dashboard-hero-cta-title">${esc(cont.title_ru)}</div>
+          <div class="dashboard-hero-cta-title">${esc(localizedField(cont, "title"))}</div>
           <a href="/arena/${cont.level_id}" data-link class="btn btn-primary">
             <i data-lucide="play"></i>
             <span>${esc(t("dashboard.continueJourney"))}</span>
@@ -93,7 +100,7 @@ export async function renderDashboard(root, navigate) {
       </div>
       <div class="kpi-card">
         <div class="kpi-label">${esc(t("nav.achievements"))}</div>
-        <div class="kpi-value tabular-nums" style="color:var(--cyan);">${s.achievements_count} / 32</div>
+        <div class="kpi-value tabular-nums" style="color:var(--cyan);">${s.achievements_count} / ${s.achievements_total ?? s.achievements_count}</div>
       </div>
     </section>
 
@@ -214,7 +221,7 @@ function _renderQuestRow(q) {
     <div style="padding:12px 14px;background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius-md);display:flex;flex-direction:column;gap:8px;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
         <div>
-          <div style="font-weight:600;font-size:0.92rem;">${esc(q.title_ru)}</div>
+          <div style="font-weight:600;font-size:0.92rem;">${esc(localizedField(q, "title"))}</div>
           <div style="font-size:0.82rem;color:var(--text-secondary);">${esc(q.description_ru)}</div>
         </div>
         ${q.claimed

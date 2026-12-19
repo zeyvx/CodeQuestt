@@ -3,7 +3,7 @@ import { state } from "../state.js";
 import { t } from "../i18n/index.js";
 import { esc, formatNum, renderIcons } from "../utils/dom.js";
 import { renderRobotSvg } from "../utils/robotSvg.js";
-import { renderPublicShell, renderWorkspaceShell } from "../components/nav.js?v=7";
+import { renderPublicShell, renderWorkspaceShell } from "../components/nav.js";
 
 function shell(title, html) {
   return state.user ? renderWorkspaceShell(title, html) : renderPublicShell(title, html);

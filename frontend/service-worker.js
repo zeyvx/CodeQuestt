@@ -1,4 +1,4 @@
-const CACHE_NAME = 'codequest-static-v8';
+const CACHE_NAME = 'codequest-static-v9';
 const PRECACHE_URLS = [
   '/offline.html',
   '/assets/images/pwa-192x192.png',

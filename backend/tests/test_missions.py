@@ -15,6 +15,16 @@ def test_all_10_worlds_and_110_missions_solve_cleanly():
     for m in missions:
         assert m["slug"] not in slugs
         slugs.add(m["slug"])
+        grid = json.loads(m["grid_json"])
+        assert len(grid) == m["grid_height"], f"Mission {m['slug']} grid height mismatch"
+        assert m["grid_width"] > 0 and m["grid_height"] > 0, f"Mission {m['slug']} invalid dimensions"
+        for row_idx, row in enumerate(grid):
+            assert len(row) == m["grid_width"], (
+                f"Mission {m['slug']} row {row_idx} width {len(row)} != grid_width {m['grid_width']}"
+            )
+        assert 0 <= m["start_x"] < m["grid_width"], f"Mission {m['slug']} start_x out of bounds"
+        assert 0 <= m["start_y"] < m["grid_height"], f"Mission {m['slug']} start_y out of bounds"
+        assert grid[m["start_y"]][m["start_x"]] != "#", f"Mission {m['slug']} starts inside a wall"
         tests = [
             {
                 "name": t["name"],

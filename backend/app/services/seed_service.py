@@ -123,41 +123,27 @@ def seed_database(conn: sqlite3.Connection) -> None:
                 """,
                 (*q, starts_at, ends_at),
             )
-    for q in QUESTS:
-        conn.execute(
-            """
-            UPDATE quests SET
-                description_ru = ?,
-                xp_reward = ?,
-                coin_reward = ?
-            WHERE slug = ?
-            """,
-            (q[5], q[8], q[9], q[0]),
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS seed_meta (
+            key TEXT PRIMARY KEY,
+            value TEXT NOT NULL,
+            updated_at TEXT NOT NULL DEFAULT (datetime('now'))
         )
-    for s in ROBOT_SKINS:
-        conn.execute(
-            """
-            UPDATE robot_skins SET
-                description_ru = ?,
-                description_en = ?,
-                price = ?,
-                required_level = ?,
-                unlock_condition_ru = ?
-            WHERE slug = ?
-            """,
-            (s[2], s[3], s[6], s[7], s[13], s[0]),
+        """
+    )
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS quest_level_credits (
+            user_id INTEGER NOT NULL,
+            level_id INTEGER NOT NULL,
+            credit_date TEXT NOT NULL,
+            PRIMARY KEY (user_id, level_id, credit_date),
+            FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+            FOREIGN KEY (level_id) REFERENCES levels(id) ON DELETE CASCADE
         )
-    for a in ACHIEVEMENTS:
-        conn.execute(
-            """
-            UPDATE achievements SET
-                description_ru = ?,
-                xp_reward = ?,
-                coin_reward = ?
-            WHERE slug = ?
-            """,
-            (a[4], a[9], a[10], a[0]),
-        )
+        """
+    )
     conn.execute(
         """
         CREATE TABLE IF NOT EXISTS user_quiz_progress (
@@ -174,53 +160,112 @@ def seed_database(conn: sqlite3.Connection) -> None:
         )
         """
     )
-    for w in WORLDS:
+
+    CATALOG_VERSION = "2026-12-v2"
+    ver_row = conn.execute(
+        "SELECT value FROM seed_meta WHERE key = 'catalog_version'"
+    ).fetchone()
+    if not ver_row or ver_row["value"] != CATALOG_VERSION:
+        for q in QUESTS:
+            conn.execute(
+                """
+                UPDATE quests SET
+                    description_ru = ?,
+                    xp_reward = ?,
+                    coin_reward = ?
+                WHERE slug = ?
+                """,
+                (q[5], q[8], q[9], q[0]),
+            )
+        for s in ROBOT_SKINS:
+            conn.execute(
+                """
+                UPDATE robot_skins SET
+                    description_ru = ?,
+                    description_en = ?,
+                    price = ?,
+                    required_level = ?,
+                    unlock_condition_ru = ?
+                WHERE slug = ?
+                """,
+                (s[2], s[3], s[6], s[7], s[13], s[0]),
+            )
+        for a in ACHIEVEMENTS:
+            conn.execute(
+                """
+                UPDATE achievements SET
+                    description_ru = ?,
+                    xp_reward = ?,
+                    coin_reward = ?
+                WHERE slug = ?
+                """,
+                (a[4], a[9], a[10], a[0]),
+            )
+        for w in WORLDS:
+            conn.execute(
+                """
+                UPDATE worlds SET
+                    description_ru = ?,
+                    description_en = ?,
+                    description_uz = ?,
+                    topics_json = ?,
+                    required_level = ?
+                WHERE slug = ?
+                """,
+                (
+                    w["description_ru"],
+                    w["description_en"],
+                    w["description_uz"],
+                    json.dumps(w["topics"], ensure_ascii=False),
+                    w["required_level"],
+                    w["slug"],
+                ),
+            )
+        for m in build_all_missions():
+            conn.execute(
+                """
+                UPDATE levels SET
+                    goal_ru = ?,
+                    instructions_ru = ?,
+                    allowed_commands_json = ?,
+                    starter_code = ?,
+                    solution_code = ?,
+                    hints_json = ?,
+                    grid_width = ?,
+                    grid_height = ?,
+                    start_x = ?,
+                    start_y = ?,
+                    start_dir = ?,
+                    grid_json = ?,
+                    xp_reward = ?,
+                    coin_reward = ?
+                WHERE slug = ?
+                """,
+                (
+                    m["goal_ru"],
+                    m["instructions_ru"],
+                    m["allowed_commands_json"],
+                    m["starter_code"],
+                    m["solution_code"],
+                    m["hints_json"],
+                    m["grid_width"],
+                    m["grid_height"],
+                    m["start_x"],
+                    m["start_y"],
+                    m["start_dir"],
+                    m["grid_json"],
+                    m["xp_reward"],
+                    m["coin_reward"],
+                    m["slug"],
+                ),
+            )
         conn.execute(
             """
-            UPDATE worlds SET
-                description_ru = ?,
-                description_en = ?,
-                description_uz = ?,
-                topics_json = ?,
-                required_level = ?
-            WHERE slug = ?
+            INSERT INTO seed_meta (key, value, updated_at)
+            VALUES ('catalog_version', ?, datetime('now'))
+            ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = datetime('now')
             """,
-            (
-                w["description_ru"],
-                w["description_en"],
-                w["description_uz"],
-                json.dumps(w["topics"], ensure_ascii=False),
-                w["required_level"],
-                w["slug"],
-            ),
-        )
-    for m in build_all_missions():
-        conn.execute(
-            """
-            UPDATE levels SET
-                goal_ru = ?,
-                instructions_ru = ?,
-                allowed_commands_json = ?,
-                starter_code = ?,
-                solution_code = ?,
-                hints_json = ?,
-                grid_json = ?,
-                xp_reward = ?,
-                coin_reward = ?
-            WHERE slug = ?
-            """,
-            (
-                m["goal_ru"],
-                m["instructions_ru"],
-                m["allowed_commands_json"],
-                m["starter_code"],
-                m["solution_code"],
-                m["hints_json"],
-                m["grid_json"],
-                m["xp_reward"],
-                m["coin_reward"],
-                m["slug"],
-            ),
+            (CATALOG_VERSION,),
         )
 
     # Remove leftover automated/fake test accounts from the live leaderboard database
@@ -334,15 +379,14 @@ def seed_database(conn: sqlite3.Connection) -> None:
 
 def init_user_state(conn: sqlite3.Connection, user_id: int, username: str) -> None:
     """Create profile, settings, starter robot skin, World 1 unlock, and welcome notification."""
-    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     conn.execute(
         """
         INSERT INTO user_profiles (
             user_id, display_name, bio, xp, level, rank_title, byte_coins,
             streak_days, last_practice_date, onboarding_completed
-        ) VALUES (?, ?, '', 0, 1, 'Rookie', 0, 1, ?, 0)
+        ) VALUES (?, ?, '', 0, 1, 'Rookie', 0, 0, NULL, 0)
         """,
-        (user_id, username, today),
+        (user_id, username),
     )
     conn.execute(
         """

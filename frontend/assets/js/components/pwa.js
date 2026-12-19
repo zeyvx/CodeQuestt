@@ -4,7 +4,7 @@ import { showToast } from "../utils/toast.js";
 
 export function initPwa() {
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("/service-worker.js?v=8")
+    navigator.serviceWorker.register("/service-worker.js?v=9")
       .then((reg) => { reg.update().catch(() => {}); })
       .catch(() => {});
   }

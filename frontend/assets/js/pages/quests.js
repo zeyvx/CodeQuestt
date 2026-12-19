@@ -1,6 +1,6 @@
 import { api } from "../api.js";
 import { state, refreshSession } from "../state.js";
-import { t } from "../i18n/index.js";
+import { t, localizedField } from "../i18n/index.js";
 import { esc, renderIcons } from "../utils/dom.js";
 import { celebrateRewards, showToast } from "../utils/toast.js";
 import { renderWorkspaceShell } from "../components/nav.js";
@@ -27,7 +27,7 @@ export async function renderQuests(root) {
         <div class="panel" style="display:flex;flex-direction:column;gap:10px;border-color:${q.completed && !q.claimed ? "rgba(52,211,153,0.48)" : "var(--border)"};">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
             <div>
-              <h4 style="font-size:1.04rem;">${esc(q.title_ru)}</h4>
+              <h4 style="font-size:1.04rem;">${esc(localizedField(q, "title"))}</h4>
               <p style="font-size:0.86rem;color:var(--text-secondary);">${esc(q.description_ru)}</p>
             </div>
             ${q.claimed

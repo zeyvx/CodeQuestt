@@ -66,7 +66,7 @@ class ProfileUpdateRequest(BaseModel):
 class LevelRunRequest(BaseModel):
     code: str = Field(..., max_length=8000)
     hints_used: int = Field(default=0, ge=0, le=3)
-    study_seconds_delta: int = Field(default=0, ge=0, le=600)
+    study_seconds_delta: int = Field(default=0, ge=0, le=120)
 
 
 class HintRequest(BaseModel):
@@ -155,6 +155,7 @@ class AdminLevelCreateRequest(BaseModel):
     instructions_ru: str = Field(default="", max_length=600)
     task_type: str = Field(default="maze", max_length=40)
     concept_tag: str = Field(default="sequence", max_length=40)
+    allowed_commands: list[str] = Field(default_factory=lambda: ["move()"])
     starter_code: str = Field(default="move()\n")
     solution_code: str = Field(default="move()\n")
     grid_rows: list[str]

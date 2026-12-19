@@ -1,18 +1,19 @@
 import { api } from "../api.js";
 import { state, refreshSession } from "../state.js";
-import { t } from "../i18n/index.js";
+import { t, localizedField } from "../i18n/index.js";
 import { esc, renderIcons } from "../utils/dom.js";
 import { renderRobotSvg } from "../utils/robotSvg.js";
 import { sound } from "../utils/sound.js";
 import { celebrateRewards, showToast } from "../utils/toast.js";
 import { renderWorkspaceShell } from "../components/nav.js";
 import { PhaserArena } from "../game/phaserArena.js";
-import { CodeEditorWrapper } from "../game/codeEditor.js?v=7";
-import { QuestGuidePanel } from "../game/questGuide.js?v=7";
+import { CodeEditorWrapper } from "../game/codeEditor.js";
+import { QuestGuidePanel } from "../game/questGuide.js";
 
 let activeArena = null;
 let activeEditor = null;
 let arenaStartTime = Date.now();
+let runSeq = 0;
 
 const COMMAND_DOCS = {
   "move()": { group: "Робот", desc: "Шаг на 1 клетку вперёд (или move(n) на n шагов)." },
@@ -25,7 +26,7 @@ const COMMAND_DOCS = {
   "has_item()": { group: "Сенсоры", desc: "true, если под роботом лежит кристалл C." },
   "has_terminal()": { group: "Сенсоры", desc: "true, если робот на терминале T." },
   "at_goal()": { group: "Сенсоры", desc: "true, если робот дошёл до зелёной цели G." },
-  "scan()": { group: "Сенсоры", desc: "Определяет тип клетки впереди ('wall', 'hazard', 'crystal', 'door', 'goal', 'empty')." },
+  "scan()": { group: "Сенсоры", desc: "Определяет тип клетки впереди ('wall', 'hazard', 'crystal', 'door', 'goal', 'clear')." },
   "facing()": { group: "Сенсоры", desc: "Возвращает текущее направление: 'N', 'E', 'S' или 'W'." },
   "let x = ...": { group: "Данные", desc: "Создание переменной: let steps = 5." },
   "read_data()": { group: "Данные", desc: "Получить входной пакет данных текущей миссии." },
@@ -114,6 +115,7 @@ function _openCommandsModal(lvl) {
 }
 
 export function cleanupArena() {
+  runSeq += 1;
   if (activeArena) {
     activeArena.destroy();
     activeArena = null;
@@ -151,13 +153,13 @@ export async function renderArena(root, levelId, navigate) {
       <div class="arena-header-bar">
         <div>
           <div class="meta-line">
-            <a href="/worlds/${lvl.world_id}" data-link style="color:var(--cyan);font-weight:600;">${esc(lvl.world_title_ru)}</a>
+            <a href="/worlds/${lvl.world_id}" data-link style="color:var(--cyan);font-weight:600;">${esc(localizedField(lvl, "world_title") || lvl.world_title_ru)}</a>
             <span class="meta-sep">·</span>
             <span>${lvl.is_boss ? esc(t("common.boss")) : `Миссия ${lvl.order_index}`}</span>
             <span class="meta-sep">·</span>
             <span class="tabular-nums">Par: ${lvl.par_commands} команд</span>
           </div>
-          <h2 style="font-size:1.25rem;margin-top:4px;">${esc(lvl.title_ru)}</h2>
+          <h2 style="font-size:1.25rem;margin-top:4px;">${esc(localizedField(lvl, "title"))}</h2>
         </div>
 
         <div class="arena-header-actions">
@@ -229,7 +231,7 @@ export async function renderArena(root, levelId, navigate) {
     </div>
   `;
 
-  root.innerHTML = renderWorkspaceShell(lvl.title_ru, html, { isArena: true });
+  root.innerHTML = renderWorkspaceShell(localizedField(lvl, "title"), html, { isArena: true });
   renderIcons(root);
 
   const phaserEl = document.getElementById("phaser-mount");
@@ -256,10 +258,12 @@ export async function renderArena(root, levelId, navigate) {
   document.getElementById("redo-btn")?.addEventListener("click", () => activeEditor?.redo());
   document.getElementById("format-code-btn")?.addEventListener("click", () => activeEditor?.formatCode());
   document.getElementById("clear-code-btn")?.addEventListener("click", () => {
+    runSeq += 1;
     activeEditor?.setValue("");
     activeArena?.reset();
   });
   document.getElementById("reset-code-btn")?.addEventListener("click", () => {
+    runSeq += 1;
     localStorage.removeItem(draftKey);
     activeEditor?.setValue(lvl.starter_code || "");
     activeArena?.reset();
@@ -270,6 +274,7 @@ export async function renderArena(root, levelId, navigate) {
   const runBtn = document.getElementById("run-code-btn");
   runBtn?.addEventListener("click", async () => {
     if (!activeEditor || !activeArena) return;
+    const mySeq = ++runSeq;
     runBtn.disabled = true;
     runBtn.classList.add("is-loading");
     const consoleEl = document.getElementById("console-output");
@@ -279,7 +284,7 @@ export async function renderArena(root, levelId, navigate) {
     consoleEl.innerHTML = `<span class="console-line-info">Выполнение кода на сервере...</span>`;
     testsEl.innerHTML = "";
 
-    const deltaSec = Math.min(600, Math.max(1, Math.round((Date.now() - arenaStartTime) / 1000)));
+    const deltaSec = Math.min(60, Math.max(1, Math.round((Date.now() - arenaStartTime) / 1000)));
     arenaStartTime = Date.now();
 
     try {
@@ -288,6 +293,8 @@ export async function renderArena(root, levelId, navigate) {
         hints_used: qg.hintsUsed || 0,
         study_seconds_delta: deltaSec,
       });
+
+      if (mySeq !== runSeq || !activeArena) return;
 
       qg.setDiagnosis(res.questguide);
       statsEl.textContent = `Команд: ${res.commands_count} · Тестов: ${res.passed_tests}/${res.total_tests}`;
@@ -315,21 +322,26 @@ export async function renderArena(root, levelId, navigate) {
       `).join("");
 
       activeArena.playTrace(res.trace, async () => {
+        if (mySeq !== runSeq || !activeArena) return;
         if (res.success) {
           sound.win();
           celebrateRewards(res);
           await refreshSession();
+          if (mySeq !== runSeq) return;
           _showVictoryModal(res, lvl, navigate);
         } else {
           sound.error();
         }
       });
     } catch (err) {
+      if (mySeq !== runSeq) return;
       consoleEl.innerHTML = `<span class="console-line-err">${esc(err.message)}</span>`;
       showToast("Ошибка запуска", err.message, "error");
     } finally {
-      runBtn.disabled = false;
-      runBtn.classList.remove("is-loading");
+      if (mySeq === runSeq) {
+        runBtn.disabled = false;
+        runBtn.classList.remove("is-loading");
+      }
     }
   });
 }

@@ -1,6 +1,6 @@
 import { refreshSession, subscribe, state, applyPreferences } from "./state.js";
-import { initPwa } from "./components/pwa.js?v=8";
-import { navigate, renderCurrentRoute } from "./router.js?v=8";
+import { initPwa } from "./components/pwa.js";
+import { navigate, renderCurrentRoute } from "./router.js";
 
 document.addEventListener("click", (e) => {
   const link = e.target.closest("a[data-link]");

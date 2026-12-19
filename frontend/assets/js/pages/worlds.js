@@ -5,7 +5,7 @@ import { t, localizedField } from "../i18n/index.js";
 import { esc, renderIcons } from "../utils/dom.js";
 import { sound } from "../utils/sound.js";
 import { celebrateRewards, showToast } from "../utils/toast.js";
-import { renderPublicShell, renderWorkspaceShell } from "../components/nav.js?v=7";
+import { renderPublicShell, renderWorkspaceShell } from "../components/nav.js";
 
 function renderShellAuto(title, html) {
   return state.user ? renderWorkspaceShell(title, html) : renderPublicShell(title, html);
@@ -734,7 +734,7 @@ function _renderMissionInspector(lvl, levels, topology, world) {
     ${isLocked ? `
       <div class="panel-subtle" style="font-size:0.84rem;color:var(--text-secondary);">
         ${!world.is_unlocked
-          ? (world.unlock_rule_ru || "Сначала победите босса предыдущего сектора.")
+          ? esc(world.unlock_rule_ru || "Сначала победите босса предыдущего сектора.")
           : (lvl.is_boss
             ? `Для вызова Босса пройдите предыдущие 10 миссий сектора (${topology.completed_count}/10).`
             : (prereqTitles.length
@@ -779,13 +779,13 @@ export async function renderLevelDetails(root, levelId) {
     <div class="panel" style="max-width:880px;margin:0 auto;">
       <div class="section-kicker"><i data-lucide="file-code-2"></i><span>Брифинг миссии</span></div>
       <div class="meta-line" style="margin-bottom:10px;">
-        <a href="/worlds/${lvl.world_id}" data-link style="color:var(--cyan);font-weight:600;">${esc(lvl.world_title_ru)}</a>
+        <a href="/worlds/${lvl.world_id}" data-link style="color:var(--cyan);font-weight:600;">${esc(localizedField(lvl, "world_title") || lvl.world_title_ru)}</a>
         <span class="meta-sep">·</span>
         <span>${lvl.is_boss ? esc(t("common.boss")) : `Узел ${lvl.order_index}`}</span>
         <span class="meta-sep">·</span>
         <span>${esc(lvl.concept_tag)}</span>
       </div>
-      <h2 style="font-size:1.9rem;margin-bottom:10px;">${esc(lvl.title_ru)}</h2>
+      <h2 style="font-size:1.9rem;margin-bottom:10px;">${esc(localizedField(lvl, "title"))}</h2>
       <p style="color:var(--text-secondary);margin-bottom:20px;line-height:1.65;">${esc(lvl.story_ru)}</p>
 
       <div class="grid-2" style="margin-bottom:22px;">
@@ -817,6 +817,6 @@ export async function renderLevelDetails(root, levelId) {
     </div>
   `;
 
-  root.innerHTML = renderWorkspaceShell(lvl.title_ru, html);
+  root.innerHTML = renderWorkspaceShell(localizedField(lvl, "title"), html);
   renderIcons(root);
 }

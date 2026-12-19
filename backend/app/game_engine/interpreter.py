@@ -1452,8 +1452,12 @@ class SafeInterpreter:
             if op == "-":
                 return left - right
             if op == "*":
-                if isinstance(left, (str, list, tuple)) and isinstance(right, int) and right > 500:
-                    raise SandboxError("Слишком большое повторение последовательности.", line=line, error_type="LimitError")
+                if (isinstance(left, (str, list, tuple)) and isinstance(right, int) and not isinstance(right, bool)):
+                    if right > 500 or (right > 0 and len(left) * right > 500):
+                        raise SandboxError("Слишком большое повторение последовательности (макс. 500).", line=line, error_type="LimitError")
+                elif (isinstance(right, (str, list, tuple)) and isinstance(left, int) and not isinstance(left, bool)):
+                    if left > 500 or (left > 0 and len(right) * left > 500):
+                        raise SandboxError("Слишком большое повторение последовательности (макс. 500).", line=line, error_type="LimitError")
                 return left * right
             if op == "/":
                 return left / right
@@ -1462,9 +1466,21 @@ class SafeInterpreter:
             if op == "%":
                 return left % right
             if op == "**":
-                if isinstance(right, (int, float)) and abs(right) > 1000:
-                    raise SandboxError("Слишком большая степень.", line=line, error_type="LimitError")
+                if isinstance(right, (int, float)) and not isinstance(right, bool):
+                    if abs(right) > 1000:
+                        raise SandboxError("Слишком большая степень.", line=line, error_type="LimitError")
+                    if (
+                        isinstance(left, int)
+                        and not isinstance(left, bool)
+                        and isinstance(right, int)
+                        and right >= 0
+                        and left not in (-1, 0, 1)
+                        and abs(left).bit_length() * right > 4096
+                    ):
+                        raise SandboxError("Слишком большой результат возведения в степень.", line=line, error_type="LimitError")
                 return left ** right
+        except OverflowError as exc:
+            raise SandboxError("Переполнение при вычислении операции.", line=line, error_type="LimitError") from exc
         except ZeroDivisionError as exc:
             raise SandboxError("Деление на ноль.", line=line, error_type="ZeroDivisionError") from exc
         except TypeError as exc:
